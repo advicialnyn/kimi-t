@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/nyn — Nyx Vault Admin</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">Nyx<span>Vault</span> <span style="color:var(--warn);font-size:13px;font-weight:700">/nyn</span></div>
+  <div class="top-right">
+    <span class="sync-badge"></span>
+    <button class="btn ghost small" onclick="openGhModal()">⚙ GitHub storage</button>
+    <a class="btn ghost small" href="index.html">View site →</a>
+  </div>
+</header>
+
+<main class="admin-wrap" style="max-width:1180px">
+
+  <!-- ===== folder tree ===== -->
+  <aside class="panel">
+    <h3>📁 Folders</h3>
+    <div class="tree" id="tree"></div>
+    <div style="margin-top:14px;font-size:11.5px;color:var(--mut);line-height:1.6">
+      ＋ add subfolder · ✎ rename/color/label · ★ set trending
+    </div>
+  </aside>
+
+  <!-- ===== editor ===== -->
+  <section>
+    <div class="panel" style="margin-bottom:18px">
+      <h3 id="editor-target">Saving into:</h3>
+
+      <div class="field">
+        <input type="text" id="q-input" class="q-input" placeholder="Type the question…">
+      </div>
+
+      <div class="field">
+        <div class="toolbar">
+          <button onclick="cmd('bold')" title="Bold"><b>B</b></button>
+          <button onclick="cmd('italic')" title="Italic"><i>I</i></button>
+          <button onclick="cmd('underline')" title="Underline"><u>U</u></button>
+          <span class="sep"></span>
+          <select onchange="setFontSize(this.value)" title="Text size">
+            <option value="">Size</option>
+            <option value="13">Small</option>
+            <option value="15">Normal</option>
+            <option value="19">Large</option>
+            <option value="24">XL</option>
+          </select>
+          <span class="sep"></span>
+          <button onclick="align('L')" title="Align left">⇤</button>
+          <button onclick="align('C')" title="Align center">⇹</button>
+          <button onclick="align('R')" title="Align right">⇥</button>
+          <button onclick="align('J')" title="Justify (adjusts spacing)">☰</button>
+          <span class="sep"></span>
+          <button onclick="insertImage()" title="Insert image (super question)">🖼 Image</button>
+          <button onclick="cmd('removeFormat')" title="Clear formatting">⌫</button>
+        </div>
+        <div id="rte" class="rte" contenteditable="true" data-ph="Type the full answer here… (images stay exactly where you put them)"></div>
+        <input type="file" id="img-input" accept="image/*" style="display:none">
+      </div>
+
+      <label class="check-line">
+        <input type="checkbox" id="is-super">
+        ★ Super question (image + text mixed together)
+      </label>
+      <label class="check-line">
+        <input type="checkbox" id="show-less">
+        👁 Show less to viewers — they see a short preview and tap “See more” (default: everyone sees full)
+      </label>
+
+      <div style="display:flex;gap:10px;margin-top:6px">
+        <button class="btn green" id="btn-save" onclick="saveItem()">💾 Save question</button>
+        <button class="btn ghost" id="btn-cancel" style="display:none" onclick="clearEditor()">Cancel edit</button>
+      </div>
+    </div>
+
+    <!-- bulk add -->
+    <div class="panel" style="margin-bottom:18px">
+      <h3>📥 Bulk add <span id="bulk-count" style="color:var(--ok)"></span></h3>
+      <div class="field">
+        <textarea id="bulk-input" oninput="previewBulk()" style="min-height:150px;font-family:monospace;font-size:13px"
+placeholder="// What is osmosis?
+Movement of water across a semi-permeable membrane…
+
+// Define pH.
+Negative log of hydrogen ion concentration…
+
+// Third question?
+Its full answer goes here."></textarea>
+      </div>
+      <div class="bulk-out" id="bulk-out" style="display:none"></div>
+      <button class="btn" style="margin-top:12px" onclick="saveBulk()">Add all questions to this folder</button>
+    </div>
+
+    <!-- items in folder -->
+    <div class="panel">
+      <h3>🗂 Questions here <span id="items-count" style="color:var(--acc)"></span></h3>
+      <div id="items-list"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="usagebar"></footer>
+
+<!-- GitHub settings modal -->
+<div class="modal-bg" id="gh-modal" onclick="if(event.target===this)closeGhModal()">
+  <div class="modal">
+    <h2>⚙ GitHub storage</h2>
+    <p class="sub">
+      Your vault is saved as a JSON file inside your repo. Create a
+      <b>classic personal access token</b> with the <b>repo</b> scope (Settings → Developer settings → Tokens).
+      Fine-grained tokens work too, but must allow <b>Contents: read/write</b> on this repo.
+      The token is stored <b>only in this browser</b> (localStorage) — never in the repo or the code.
+    </p>
+    <div class="field"><label>GitHub username (owner)</label><input type="text" id="gh-owner" placeholder="your-username"></div>
+    <div class="field"><label>Repository name (must exist — create a private one)</label><input type="text" id="gh-repo" placeholder="nyx-vault-data"></div>
+    <div class="inline-fields">
+      <div class="field"><label>File path in repo</label><input type="text" id="gh-path" value="data.json"></div>
+      <div class="field"><label>Branch</label><input type="text" id="gh-branch" value="main"></div>
+    </div>
+    <div class="field"><label>Personal access token (kept only in this browser)</label><input type="password" id="gh-token" placeholder="ghp_…"></div>
+    <div class="row-end">
+      <button class="btn ghost" onclick="closeGhModal()">Cancel</button>
+      <button class="btn" onclick="saveGh()">Save & sync</button>
+    </div>
+  </div>
+</div>
+
+<script src="store.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
